@@ -1,0 +1,14 @@
+{
+  "name": "frame-os-tizenbrew",
+  "version": "1.0.0",
+  "description": "FRAME OS — Mode A (Yinger Deck) ad-free 43-inch Samsung The Frame launcher with real app icons, live clock, 3D artwork deck, and 1-click TizenTube",
+  "packageType": "app",
+  "appName": "FRAME OS",
+  "appPath": "app/index.html",
+  "keys": [
+    "ColorF0Red",
+    "ColorF1Green",
+    "ColorF2Yellow",
+    "ColorF3Blue"
+  ]
+}

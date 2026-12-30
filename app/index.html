@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1920, initial-scale=1.0" />
+  <title>FRAME OS — Yinger Deck</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bungee&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    @font-face {
+      font-family: "InlineVar";
+      src: url("https://pstgb.com/frame/fonts/inline-var.woff2") format("woff2");
+      font-weight: 400;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "ArbeitTechnik";
+      src: url("https://pstgb.com/frame/fonts/yinger-f1.woff2") format("woff2");
+      font-weight: 400;
+      font-display: swap;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: #12130F;
+      color: #E4DFDA;
+      font-family: "ArbeitTechnik", -apple-system, sans-serif;
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Full 1920x1080 Native TV Stage (Chromium 63 compatible — zero flex gap, zero inset) */
+    .stage {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: radial-gradient(circle at 48% 46%, #1E201A 0%, #12130F 70%);
+      padding: 44px 60px 46px;
+    }
+
+    .wordmark {
+      position: absolute;
+      top: 40px;
+      left: 60px;
+      font-family: "InlineVar", "Bungee", sans-serif;
+      font-size: 62px;
+      letter-spacing: 0.03em;
+      color: #E4DFDA;
+      line-height: 1;
+    }
+    .wordmark span { color: #2F9C95; }
+
+    .status-chip {
+      position: absolute;
+      top: 48px;
+      left: 340px;
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 14px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: rgba(228, 223, 218, 0.72);
+      border: 1px solid rgba(228, 223, 218, 0.16);
+      background: rgba(18, 19, 15, 0.75);
+      padding: 8px 16px;
+      border-radius: 999px;
+    }
+    .status-chip .accent { color: #5CE0D7; font-weight: 600; }
+
+    /* Top-Right Artwork Thumbs */
+    .thumbs {
+      position: absolute;
+      top: 42px;
+      right: 60px;
+      display: -webkit-flex;
+      display: flex;
+      -webkit-align-items: center;
+      align-items: center;
+      z-index: 20;
+    }
+    .thumb {
+      width: 96px;
+      height: 56px;
+      margin-left: 12px;
+      border-radius: 5px;
+      overflow: hidden;
+      border: 2px solid rgba(228, 223, 218, 0.2);
+      background: #1B1C18;
+      -webkit-transition: transform 0.15s ease, border-color 0.15s ease;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .thumb.active { border-color: #E4DFDA; }
+    .thumb.focused {
+      border-color: #2F9C95;
+      -webkit-transform: scale(1.14);
+      transform: scale(1.14);
+      box-shadow: 0 0 0 4px rgba(47, 156, 149, 0.35);
+    }
+
+    /* Yinger 3D Dimensional Cube Centerpiece */
+    .blocks-stage {
+      position: absolute;
+      top: 50%;
+      left: 46%;
+      -webkit-transform: translate(-50%, -52%);
+      transform: translate(-50%, -52%);
+      -webkit-perspective: 1400px;
+      perspective: 1400px;
+      z-index: 5;
+    }
+    .cube-grid {
+      display: -webkit-flex;
+      display: flex;
+      -webkit-flex-wrap: wrap;
+      flex-wrap: wrap;
+      width: 820px;
+      height: 462px;
+      -webkit-transform: rotateX(10deg) rotateY(-15deg) rotateZ(1deg);
+      transform: rotateX(10deg) rotateY(-15deg) rotateZ(1deg);
+      -webkit-transform-style: preserve-3d;
+      transform-style: preserve-3d;
+      -webkit-transition: transform 0.3s ease;
+      transition: transform 0.3s ease;
+    }
+    .blocks-stage.focused .cube-grid {
+      -webkit-transform: rotateX(5deg) rotateY(-7deg) rotateZ(0deg) scale(1.04);
+      transform: rotateX(5deg) rotateY(-7deg) rotateZ(0deg) scale(1.04);
+    }
+    .block {
+      width: 25%;
+      height: 33.3333%;
+      padding: 5px;
+      position: relative;
+    }
+    .block-face {
+      width: 100%;
+      height: 100%;
+      border-radius: 12px;
+      background-size: 400% 300%;
+      background-repeat: no-repeat;
+      box-shadow:
+        inset 0 2px 4px rgba(255, 224, 214, 0.45),
+        inset -2px -3px 8px rgba(0, 0, 0, 0.55),
+        8px 12px 22px rgba(0, 0, 0, 0.68),
+        0 0 28px rgba(226, 144, 134, 0.14);
+      border: 1px solid rgba(255, 214, 204, 0.28);
+    }
+    .block:nth-child(odd) .block-face { -webkit-transform: translateZ(14px); transform: translateZ(14px); }
+    .block:nth-child(3n) .block-face { -webkit-transform: translateZ(26px); transform: translateZ(26px); }
+
+    /* Bottom-Left Yinger Oversized Clock & Telemetry */
+    .telemetry {
+      position: absolute;
+      left: 60px;
+      bottom: 44px;
+      z-index: 20;
+      max-width: 780px;
+    }
+    .tz {
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 14px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(228, 223, 218, 0.52);
+      margin-bottom: 8px;
+    }
+    .clock-row {
+      display: -webkit-flex;
+      display: flex;
+      -webkit-align-items: flex-end;
+      align-items: flex-end;
+      margin-bottom: 14px;
+    }
+    .clock {
+      font-family: "InlineVar", "Bungee", sans-serif;
+      font-size: 112px;
+      line-height: 0.86;
+      color: #E4DFDA;
+      letter-spacing: 0.01em;
+    }
+    .ampm {
+      margin-left: 18px;
+      margin-bottom: 8px;
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 15px;
+      color: rgba(228, 223, 218, 0.58);
+      line-height: 1.6;
+    }
+    .ampm-row {
+      display: -webkit-flex;
+      display: flex;
+      -webkit-align-items: center;
+      align-items: center;
+    }
+    .radio {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      border: 2px solid rgba(228, 223, 218, 0.55);
+      margin-right: 8px;
+      display: inline-block;
+    }
+    .radio.on { background: #2F9C95; border-color: #2F9C95; }
+
+    .art-title {
+      font-size: 32px;
+      color: #E4DFDA;
+      line-height: 1.2;
+      margin-bottom: 5px;
+    }
+    .art-artist {
+      font-size: 20px;
+      color: rgba(228, 223, 218, 0.68);
+      margin-bottom: 14px;
+    }
+    .specs {
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 13px;
+      letter-spacing: 0.09em;
+      color: rgba(228, 223, 218, 0.48);
+      text-transform: uppercase;
+    }
+
+    /* Bottom-Right Dashed Pill App Dock with REAL Official Logos */
+    .dock {
+      position: absolute;
+      right: 60px;
+      bottom: 42px;
+      z-index: 25;
+      display: -webkit-flex;
+      display: flex;
+      -webkit-flex-direction: column;
+      flex-direction: column;
+      -webkit-align-items: flex-end;
+      align-items: flex-end;
+    }
+    .pill {
+      display: -webkit-flex;
+      display: flex;
+      -webkit-align-items: center;
+      align-items: center;
+      margin-top: 9px;
+      padding: 8px 18px 8px 10px;
+      border-radius: 999px;
+      border: 1.5px dashed rgba(228, 223, 218, 0.3);
+      background: rgba(18, 19, 15, 0.78);
+      color: #E4DFDA;
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 17px;
+      cursor: pointer;
+      -webkit-transition: transform 0.14s ease, background 0.14s ease, border-color 0.14s ease;
+      transition: transform 0.14s ease, background 0.14s ease, border-color 0.14s ease;
+    }
+    .pill img {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      object-fit: cover;
+      margin-right: 12px;
+      display: block;
+    }
+    .pill .tag {
+      margin-left: 10px;
+      font-size: 12px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(47, 156, 149, 0.24);
+      color: #5CE0D7;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .pill.is-tizentube {
+      border-style: solid;
+      border-color: rgba(47, 156, 149, 0.8);
+      background: rgba(47, 156, 149, 0.14);
+    }
+    .pill.focused {
+      background: #2F9C95;
+      border-style: solid;
+      border-color: #2F9C95;
+      color: #091211;
+      font-weight: 600;
+      -webkit-transform: translateX(-14px) scale(1.06);
+      transform: translateX(-14px) scale(1.06);
+      box-shadow: 0 10px 28px rgba(47, 156, 149, 0.32);
+    }
+    .pill.focused .tag {
+      background: #091211;
+      color: #5CE0D7;
+    }
+
+    /* Fullscreen 4K Ambient Mode */
+    .full-art {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: #000000;
+      z-index: 80;
+      display: none;
+    }
+    .full-art.open { display: block; }
+    .full-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .full-plaque {
+      position: fixed;
+      left: 56px;
+      bottom: 52px;
+      background: rgba(14, 15, 12, 0.85);
+      border: 1px solid rgba(228, 223, 218, 0.2);
+      padding: 18px 28px;
+      border-radius: 8px;
+    }
+    .full-plaque h2 { font-size: 32px; color: #FFFFFF; margin-bottom: 4px; }
+    .full-plaque p { font-family: "IBM Plex Mono", monospace; font-size: 15px; color: rgba(228, 223, 218, 0.72); }
+
+    .toast {
+      position: fixed;
+      bottom: 36px;
+      left: 50%;
+      -webkit-transform: translateX(-50%);
+      transform: translateX(-50%);
+      z-index: 120;
+      background: #2F9C95;
+      color: #091211;
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 16px;
+      font-weight: 600;
+      padding: 12px 24px;
+      border-radius: 999px;
+      opacity: 0;
+      -webkit-transition: opacity 0.2s ease;
+      transition: opacity 0.2s ease;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <div class="wordmark">FRAM<span>E</span></div>
+    <div class="status-chip" id="statusChip">NATIVE TV OS · <span class="accent">YINGER DECK</span></div>
+    <div class="thumbs" id="thumbs"></div>
+
+    <div class="blocks-stage" id="blocksStage">
+      <div class="cube-grid" id="cubeGrid"></div>
+    </div>
+
+    <div class="telemetry">
+      <div class="tz" id="dateLine">LONDON · LIVE</div>
+      <div class="clock-row">
+        <div class="clock" id="clock">22:30</div>
+        <div class="ampm">
+          <div class="ampm-row"><span class="radio" id="dotAm"></span>am</div>
+          <div class="ampm-row"><span class="radio on" id="dotPm"></span>pm</div>
+        </div>
+      </div>
+      <div class="art-title" id="artTitle">The Large Plane Trees</div>
+      <div class="art-artist" id="artArtist">Vincent van Gogh (1889)</div>
+      <div class="specs" id="specs">UP/DOWN: APPS · LEFT/RIGHT: ART · OK: OPEN · GREEN: FULLSCREEN</div>
+    </div>
+
+    <div class="dock" id="dock"></div>
+  </div>
+
+  <div class="full-art" id="fullArt">
+    <img id="fullArtImg" alt="" />
+    <div class="full-plaque">
+      <h2 id="fullTitle"></h2>
+      <p id="fullSub"></p>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      var SERVER = "https://pstgb.com/frame";
+      var APPS = [
+        { id: "3201907018807", tizenId: "org.tizen.netflix-app", name: "Netflix", icon: "icons/netflix.jpg" },
+        { id: "3201512006785", tizenId: "evKhCgZelL.AmazonIgnitionLauncher2", name: "Prime Video", icon: "icons/prime.jpg" },
+        { id: "3201901017640", tizenId: "MCmYXNxgcu.DisneyPlus", name: "Disney+", icon: "icons/disney.jpg" },
+        { id: "3201807016597", tizenId: "com.samsung.tv.aria-video", name: "Apple TV", icon: "icons/appletv.jpg" },
+        { id: "3201908019041", tizenId: "org.tizen.apple.apple-music", name: "Apple Music", icon: "icons/applemusic.jpg" },
+        { id: "3201606009684", tizenId: "rJeHak5zRg.Spotify", name: "Spotify", icon: "icons/spotify.jpg" },
+        { id: "3201601007670", tizenId: "DqEoaplKlw.bbchybrid", name: "BBC iPlayer", icon: "icons/iplayer.jpg" },
+        { id: "3201602007865", tizenId: "d9WcDEVIhU.bbcnews", name: "BBC News", icon: "icons/bbcnews.jpg" },
+        { id: "121299000089",  tizenId: "OEvCiupaFR.ITVHub", name: "ITVX", icon: "icons/itvx.jpg" },
+        { id: "tizentube",     tizenId: "xvvl3S1bvH.TizenBrewStandalone", name: "TizenTube", sub: "Ad-Free", icon: "icons/youtube.jpg", isTizenTube: true }
+      ];
+
+      var FALLBACK_ART = [
+        { id: "f1", title: "The Large Plane Trees", artist: "Vincent van Gogh (1889)", added_by: "Curated", thumb_url: "https://openaccess-cdn.clevelandart.org/1947.209/1947.209_web.jpg", image_url: "https://openaccess-cdn.clevelandart.org/1947.209/1947.209_web.jpg" },
+        { id: "f2", title: "Twilight in the Wilderness", artist: "Frederic Edwin Church (1860)", added_by: "Curated", thumb_url: "https://openaccess-cdn.clevelandart.org/1965.233/1965.233_web.jpg", image_url: "https://openaccess-cdn.clevelandart.org/1965.233/1965.233_web.jpg" },
+        { id: "f3", title: "Burning of Parliament", artist: "J. M. W. Turner (1835)", added_by: "Curated", thumb_url: "https://openaccess-cdn.clevelandart.org/1942.647/1942.647_web.jpg", image_url: "https://openaccess-cdn.clevelandart.org/1942.647/1942.647_web.jpg" },
+        { id: "f4", title: "Water Lilies (Agapanthus)", artist: "Claude Monet (1915-1926)", added_by: "Curated", thumb_url: "https://openaccess-cdn.clevelandart.org/1960.81/1960.81_web.jpg", image_url: "https://openaccess-cdn.clevelandart.org/1960.81/1960.81_web.jpg" }
+      ];
+
+      var ARTWORKS = FALLBACK_ART.slice();
+      var ART_IDX = 0;
+      var FOCUS_ZONE = "apps";
+      var FOCUS_APP = 0;
+      var TV_KEY = "";
+      try { TV_KEY = localStorage.getItem("frame_os_tv_key") || ""; } catch (e) {}
+
+      function toast(msg) {
+        var el = document.getElementById("toast");
+        el.textContent = msg;
+        el.className = "toast show";
+        clearTimeout(toast._t);
+        toast._t = setTimeout(function () { el.className = "toast"; }, 3000);
+      }
+
+      function pad2(n) { return n < 10 ? "0" + n : String(n); }
+
+      function updateClock() {
+        var d = new Date();
+        document.getElementById("clock").textContent = pad2(d.getHours()) + ":" + pad2(d.getMinutes());
+        var isPm = d.getHours() >= 12;
+        document.getElementById("dotAm").className = "radio" + (isPm ? "" : " on");
+        document.getElementById("dotPm").className = "radio" + (isPm ? " on" : "");
+        var days = ["SUN","MON","TUE","WED","THU","FRI","SAT"];
+        var months = ["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];
+        document.getElementById("dateLine").textContent = "LONDON · " + days[d.getDay()] + " " + d.getDate() + " " + months[d.getMonth()];
+      }
+
+      function renderCubes(imgUrl) {
+        var grid = document.getElementById("cubeGrid");
+        var html = "";
+        for (var r = 0; r < 3; r++) {
+          for (var c = 0; c < 4; c++) {
+            var px = (c / 3) * 100;
+            var py = (r / 2) * 100;
+            html += '<div class="block"><div class="block-face" style="background-image:url(\'' + imgUrl + '\');background-position:' + px + '% ' + py + '%"></div></div>';
+          }
+        }
+        grid.innerHTML = html;
+      }
+
+      function esc(s) {
+        return String(s || "").replace(/[&<>"']/g, function (c) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+        });
+      }
+
+      function render() {
+        var art = ARTWORKS[ART_IDX] || ARTWORKS[0];
+        if (art) {
+          renderCubes(art.thumb_url || art.image_url);
+          document.getElementById("artTitle").textContent = art.title;
+          document.getElementById("artArtist").textContent = (art.artist || "Custom Artwork") + (art.added_by ? " · " + art.added_by : "");
+          document.getElementById("blocksStage").className = "blocks-stage" + (FOCUS_ZONE === "arts" ? " focused" : "");
+        }
+
+        var th = "";
+        var maxT = Math.min(ARTWORKS.length, 6);
+        for (var i = 0; i < maxT; i++) {
+          var cls = "thumb" + (i === ART_IDX ? " active" : "") + (FOCUS_ZONE === "arts" && i === ART_IDX ? " focused" : "");
+          th += '<div class="' + cls + '" data-art="' + i + '"><img src="' + ARTWORKS[i].thumb_url + '" alt="" /></div>';
+        }
+        document.getElementById("thumbs").innerHTML = th;
+
+        var dk = "";
+        for (var k = 0; k < APPS.length; k++) {
+          var a = APPS[k];
+          var pcls = "pill" + (a.isTizenTube ? " is-tizentube" : "") + (FOCUS_ZONE === "apps" && FOCUS_APP === k ? " focused" : "");
+          dk += '<div class="' + pcls + '" data-app="' + k + '">' +
+            '<img src="' + a.icon + '" alt="" />' +
+            '<span>' + esc(a.name) + '</span>' +
+            (a.sub ? '<span class="tag">' + esc(a.sub) + '</span>' : '') +
+            '</div>';
+        }
+        document.getElementById("dock").innerHTML = dk;
+      }
+
+      function launchTizenTube() {
+        toast("Opening TizenTube (Ad-Free YouTube)...");
+        try {
+          var ws = new WebSocket("ws://127.0.0.1:8081");
+          ws.onopen = function () {
+            ws.send(JSON.stringify({ type: 4, payload: false })); // Events.GetModules
+          };
+          ws.onmessage = function (ev) {
+            try {
+              var msg = JSON.parse(ev.data);
+              if (msg.type === 4 && Array.isArray(msg.payload)) {
+                var tt = null;
+                for (var i = 0; i < msg.payload.length; i++) {
+                  var m = msg.payload[i];
+                  if ((m.name || "").toLowerCase().indexOf("tizentube") !== -1 || (m.appName || "").toLowerCase().indexOf("tizentube") !== -1) {
+                    tt = m;
+                    break;
+                  }
+                }
+                if (tt) {
+                  ws.send(JSON.stringify({ type: 5, payload: tt })); // Events.LaunchModule
+                  setTimeout(function () { window.location.href = tt.appPath; }, 150);
+                } else {
+                  window.history.back();
+                }
+              }
+            } catch (e) {}
+          };
+          ws.onerror = function () { window.history.back(); };
+        } catch (e) {
+          window.history.back();
+        }
+      }
+
+      function launchApp(idx) {
+        var app = APPS[idx];
+        if (!app) return;
+        if (app.isTizenTube) {
+          launchTizenTube();
+          return;
+        }
+        toast("Opening " + app.name + "...");
+
+        // 1. Primary: Native Tizen WebAPI launch directly on the TV (zero laptop needed!)
+        if (typeof tizen !== "undefined" && tizen.application && tizen.application.launch) {
+          try {
+            tizen.application.launch(
+              app.tizenId,
+              function () {},
+              function () {
+                // Fallback 2: TV's own localhost REST launcher
+                launchViaLocalRest(app);
+              }
+            );
+            return;
+          } catch (e) {}
+        }
+        launchViaLocalRest(app);
+      }
+
+      function launchViaLocalRest(app) {
+        try {
+          var xhr = new XMLHttpRequest();
+          xhr.open("POST", "http://127.0.0.1:8001/api/v2/applications/" + app.id, true);
+          xhr.onerror = function () {
+            if (TV_KEY) {
+              var x2 = new XMLHttpRequest();
+              x2.open("POST", SERVER + "/tv-api/launch?key=" + encodeURIComponent(TV_KEY), true);
+              x2.setRequestHeader("Content-Type", "application/json");
+              x2.send(JSON.stringify({ app_id: app.id }));
+            }
+          };
+          xhr.send("");
+        } catch (e) {}
+      }
+
+      function openFullArt() {
+        var art = ARTWORKS[ART_IDX];
+        if (!art) return;
+        document.getElementById("fullArtImg").src = art.image_url || art.thumb_url;
+        document.getElementById("fullTitle").textContent = art.title;
+        document.getElementById("fullSub").textContent = (art.artist || "") + " · Left/Right to scroll · Back to return";
+        document.getElementById("fullArt").className = "full-art open";
+
+        // If linked with Frame Studio, also update native Art Mode
+        if (TV_KEY && art.id && art.id.indexOf("f") !== 0) {
+          try {
+            var xhr = new XMLHttpRequest();
+            xhr.open("POST", SERVER + "/tv-api/hang/" + encodeURIComponent(art.id) + "?key=" + encodeURIComponent(TV_KEY), true);
+            xhr.send("");
+          } catch (e) {}
+        }
+      }
+
+      function closeFullArt() {
+        document.getElementById("fullArt").className = "full-art";
+      }
+
+      function loadCloudFeed() {
+        if (!TV_KEY) return;
+        var xhr = new XMLHttpRequest();
+        xhr.open("GET", SERVER + "/tv-api/feed?key=" + encodeURIComponent(TV_KEY), true);
+        xhr.onload = function () {
+          if (xhr.status === 200) {
+            try {
+              var data = JSON.parse(xhr.responseText);
+              if (data.artworks && data.artworks.length) {
+                ARTWORKS = data.artworks;
+                if (ART_IDX >= ARTWORKS.length) ART_IDX = 0;
+                document.getElementById("statusChip").innerHTML = 'NATIVE TV OS · <span class="accent">CHEN &amp; TEM SYNCED</span>';
+                render();
+              }
+            } catch (e) {}
+          }
+        };
+        xhr.send();
+      }
+
+      function startPairingIfNeeded() {
+        if (TV_KEY) {
+          loadCloudFeed();
+          setInterval(loadCloudFeed, 12000);
+          return;
+        }
+        try {
+          var xhr = new XMLHttpRequest();
+          xhr.open("POST", SERVER + "/tv-api/pair/start", true);
+          xhr.onload = function () {
+            if (xhr.status === 200) {
+              var d = JSON.parse(xhr.responseText);
+              if (d.code && d.poll_token) {
+                document.getElementById("statusChip").innerHTML = 'LINK PHOTOS AT PSTGB.COM/FRAME · CODE <span class="accent">' + d.code + '</span>';
+                var pt = setInterval(function () {
+                  var px = new XMLHttpRequest();
+                  px.open("GET", SERVER + "/tv-api/pair/poll?token=" + encodeURIComponent(d.poll_token), true);
+                  px.onload = function () {
+                    if (px.status === 200) {
+                      var pr = JSON.parse(px.responseText);
+                      if (pr.status === "approved" && pr.tv_key) {
+                        clearInterval(pt);
+                        TV_KEY = pr.tv_key;
+                        try { localStorage.setItem("frame_os_tv_key", TV_KEY); } catch (e) {}
+                        toast("Linked to Chen & Tem's Gallery!");
+                        loadCloudFeed();
+                        setInterval(loadCloudFeed, 12000);
+                      } else if (pr.status === "expired") {
+                        clearInterval(pt);
+                      }
+                    }
+                  };
+                  px.send();
+                }, 4000);
+              }
+            }
+          };
+          xhr.send();
+        } catch (e) {}
+      }
+
+      document.addEventListener("click", function (e) {
+        var t = e.target;
+        while (t && t !== document.body) {
+          if (t.getAttribute && t.getAttribute("data-app") !== null) {
+            FOCUS_ZONE = "apps";
+            FOCUS_APP = parseInt(t.getAttribute("data-app"), 10);
+            render();
+            launchApp(FOCUS_APP);
+            return;
+          }
+          if (t.getAttribute && t.getAttribute("data-art") !== null) {
+            FOCUS_ZONE = "arts";
+            ART_IDX = parseInt(t.getAttribute("data-art"), 10);
+            render();
+            return;
+          }
+          t = t.parentNode;
+        }
+      });
+
+      document.addEventListener("keydown", function (e) {
+        var k = e.keyCode || e.which;
+        if (document.getElementById("fullArt").className.indexOf("open") !== -1) {
+          if (k === 27 || k === 10009 || k === 13) closeFullArt();
+          else if (k === 39) { ART_IDX = (ART_IDX + 1) % ARTWORKS.length; openFullArt(); render(); }
+          else if (k === 37) { ART_IDX = (ART_IDX - 1 + ARTWORKS.length) % ARTWORKS.length; openFullArt(); render(); }
+          return;
+        }
+        if (k === 40) { // Down
+          FOCUS_ZONE = "apps";
+          FOCUS_APP = (FOCUS_APP + 1) % APPS.length;
+          render();
+        } else if (k === 38) { // Up
+          FOCUS_ZONE = "apps";
+          FOCUS_APP = (FOCUS_APP - 1 + APPS.length) % APPS.length;
+          render();
+        } else if (k === 37) { // Left
+          FOCUS_ZONE = "arts";
+          ART_IDX = (ART_IDX - 1 + ARTWORKS.length) % ARTWORKS.length;
+          render();
+        } else if (k === 39) { // Right
+          FOCUS_ZONE = "arts";
+          ART_IDX = (ART_IDX + 1) % ARTWORKS.length;
+          render();
+        } else if (k === 13) { // Enter / OK
+          if (FOCUS_ZONE === "apps") launchApp(FOCUS_APP);
+          else openFullArt();
+        } else if (k === 404 || k === 70) { // Green / F -> Fullscreen Art
+          openFullArt();
+        } else if (k === 10009 || k === 27) { // Return -> TizenBrew menu
+          window.history.back();
+        }
+      });
+
+      updateClock();
+      setInterval(updateClock, 10000);
+      render();
+      startPairingIfNeeded();
+    })();
+  </script>
+</body>
+</html>
